@@ -100,6 +100,8 @@ canvas.scope{display:block;width:100%;height:120px;border-radius:12px;background
 svg.fret{display:block;min-width:600px;width:100%;height:auto}
 svg.fret .dot{cursor:pointer;transition:transform .15s}
 svg.fret .dot:hover circle{filter:brightness(1.2)}
+svg.fret .dot:focus{outline:none}svg.fret .dot:focus-visible circle{stroke:var(--tx);stroke-width:3}
+main:focus{outline:none}
 svg.fret text{font:700 9.5px var(--mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .sel{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
 select,.sel input[type=text]{min-height:48px;border-radius:12px;border:1.5px solid var(--borde);background:var(--hundido);color:var(--tx);font:700 15px var(--f);padding:0 14px}
@@ -195,19 +197,19 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 </style>
 </head>
 <body>
-<a class="salto" href="#probar">Saltar al contenido</a>
+<a class="salto" href="#contenido">Saltar al contenido</a>
 <nav class="top" aria-label="Principal"><div class="w">
 <a class="logo" href="#inicio"><i>A</i>A&amp;A DEVS</a>
 <a class="l" href="#probar">Probar</a><a class="l" href="#deconstruct">Deconstruct</a><a class="l" href="#comunidad">Comunidad</a><a class="l" href="#planes">Planes</a>
 <a class="b sm" href="#prueba">Pedir acceso</a>
 </div></nav>
 
-<main>
+<main id="contenido" tabindex="-1">
 <header class="hero" id="inicio"><div class="w hero-g">
 <div data-enter>
 <p class="lcd">Prueba cerrada abierta</p>
 <h1>Tu pedalera y tu afinador, <em>en el celular.</em></h1>
-<p class="lead">THE MUSIC APP reúne seis módulos para tocar, grabar y practicar con baja latencia. Prueba tres pedales aquí mismo: suenan de verdad.</p>
+<p class="lead">THE MUSIC APP reúne seis módulos para tocar, grabar y practicar con baja latencia. Prueba cuatro pedales aquí mismo: suenan de verdad.</p>
 <div class="acc"><a class="b" href="#prueba">Pedir acceso a la prueba</a><a class="b sec" href="#probar">Probar los módulos</a></div>
 </div>
 <div class="frame" data-enter id="chain">
@@ -243,7 +245,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 <div class="tmeter" aria-hidden="true"><i id="tNeedle"></i></div>
 <p class="m" id="tMsg" style="margin:0">Activa el micrófono y toca una cuerda. El audio se queda en tu navegador.</p>
 <div class="row" style="justify-content:center"><button class="b" id="tOn" type="button">Activar micrófono</button></div>
-<div class="row" style="justify-content:center" id="tStr" aria-label="Cuerdas de referencia"></div>
+<div class="row" style="justify-content:center" id="tStr" role="group" aria-label="Cuerdas de referencia"></div>
 </div></div>
 </div></div>
 
@@ -375,10 +377,11 @@ function tone(m,t,dur,type,v,dest,lp){var c=A.c,o=c.createOscillator(),g=c.creat
 /* planificador de pasos (corcheas) */
 function Seq(bpm,step,onStart,onStop){
  var s={on:false,i:0,nx:0,tm:null};
- function tick(){var c=A.c,d=60/bpm()/2;while(s.nx<c.currentTime+.14){step(s.i,s.nx,d);s.nx+=d;s.i++}}
+ function tick(){var c=A.c,d=60/bpm()/2;if(s.nx<c.currentTime-.05)s.nx=c.currentTime+.03;while(s.nx<c.currentTime+.14){step(s.i,s.nx,d);s.nx+=d;s.i++}}
  s.start=function(){var c=ctx();if(!c)return false;A.players.forEach(function(p){if(p!==s&&p.on)p.stop()});s.i=0;s.nx=c.currentTime+.06;s.on=true;onStart&&onStart();s.tm=setInterval(tick,25);tick();return true};
  s.stop=function(){clearInterval(s.tm);s.on=false;onStop&&onStop()};
  A.players.push(s);return s}
+document.addEventListener("visibilitychange",function(){if(document.hidden){A.players.forEach(function(p){if(p.on)p.stop()});if(tun.on)tunStop()}});
 function later(t,fn){setTimeout(fn,Math.max(0,(t-A.c.currentTime)*1000))}
 
 /* ============ HERO: Chain ============ */
@@ -485,18 +488,18 @@ function tunLoop(){
  if(f>60&&f<1100){var m=69+12*Math.log(f/440)/Math.LN2,r=Math.round(m),ct=(m-r)*100,n=$("#tNote");n.textContent=NOTAS[((r%12)+12)%12];n.classList.toggle("ok",Math.abs(ct)<6);
   $("#tNeedle").style.left=(50+Math.max(-50,Math.min(50,ct)))+"%";$("#tMsg").textContent=Math.abs(ct)<6?"Afinada":(ct<0?"Sube la cuerda":"Baja la cuerda")+" · "+Math.round(ct)+" cents"}
  tun.id=setTimeout(tunLoop,90)}
-function tunStop(){tun.on=false;clearTimeout(tun.id);if(tun.st)tun.st.getTracks().forEach(function(t){t.stop()});tun.st=null;$("#tOn").textContent="Activar micrófono";$("#tNote").textContent="—";$("#tNote").classList.remove("ok");$("#tNeedle").style.left="50%"}
+function tunStop(){tun.on=false;clearTimeout(tun.id);if(tun.src){tun.src.disconnect();tun.src=null}if(tun.st)tun.st.getTracks().forEach(function(t){t.stop()});tun.st=null;$("#tOn").textContent="Activar micrófono";$("#tNote").textContent="—";$("#tNote").classList.remove("ok");$("#tNeedle").style.left="50%"}
 $("#tOn").addEventListener("click",function(){
  if(tun.on){tunStop();$("#tMsg").textContent="Micrófono apagado.";return}
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){$("#tMsg").textContent="Tu navegador no deja usar el micrófono aquí. Usa las cuerdas de referencia.";return}
  var c=ctx();navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}}).then(function(st){
-  tun.st=st;var src=c.createMediaStreamSource(st);tun.an=c.createAnalyser();tun.an.fftSize=2048;tun.buf=new Float32Array(2048);src.connect(tun.an);tun.on=true;$("#tOn").textContent="Apagar micrófono";$("#tMsg").textContent="Toca una cuerda al aire.";tunLoop()
+  tun.st=st;var src=tun.src=c.createMediaStreamSource(st);tun.an=c.createAnalyser();tun.an.fftSize=2048;tun.buf=new Float32Array(2048);src.connect(tun.an);tun.on=true;$("#tOn").textContent="Apagar micrófono";$("#tMsg").textContent="Toca una cuerda al aire.";tunLoop()
  }).catch(function(){$("#tMsg").textContent="No pudimos abrir el micrófono. Revisa el permiso del navegador o usa las cuerdas de referencia."})});
 
 /* ============ pestañas ============ */
 var tabs=[].slice.call(document.querySelectorAll(".tab"));
 function selTab(t,focus){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$("#"+x.getAttribute("aria-controls")).hidden=!on});if(focus)t.focus();if(t.id!=="t-afi"&&tun.on)tunStop()}
-tabs.forEach(function(t,i){t.addEventListener("click",function(){selTab(t)});t.addEventListener("keydown",function(e){var n=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(n){e.preventDefault();selTab(tabs[(i+n+tabs.length)%tabs.length],true)}})});
+tabs.forEach(function(t,i){t.addEventListener("click",function(){selTab(t)});t.addEventListener("keydown",function(e){var n=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(n){e.preventDefault();selTab(tabs[(i+n+tabs.length)%tabs.length],true)}else if(e.key==="Home"||e.key==="End"){e.preventDefault();selTab(tabs[e.key==="Home"?0:tabs.length-1],true)}})});
 
 /* ============ Deconstruct ============ */
 var ST=[["Voz"],["Batería"],["Bajo"],["Guitarra"],["Piano"],["Otros"]];
@@ -524,7 +527,7 @@ function dstep(i,t,d){
  if(st===0)ch.t.forEach(function(m){var o=tone(m-12,t,d*7.5,"sawtooth",.05,gains[5],900);o.detune.value=(Math.random()-.5)*14});
  /* voz */
  VOZ.forEach(function(n){if(n[0]===k){var o=tone(n[1],t,d*n[2]*.95,"sawtooth",.2,gains[0],1500);var lf=A.c.createOscillator(),lg=A.c.createGain();lf.frequency.value=5.2;lg.gain.value=9;lf.connect(lg);lg.connect(o.detune);lf.start(t);lf.stop(t+d*n[2]+.1)}})}
-var dec=Seq(function(){return 92},dstep,function(){buildDec();mix();$("#dcPlay").innerHTML="■ Parar";$("#dcLed").classList.add("on");lanesBox.classList.remove("junto");vuLoop()},function(){$("#dcPlay").innerHTML="▶ Separar y tocar";$("#dcLed").classList.remove("on")});
+var dec=Seq(function(){return 92},dstep,function(){buildDec();mix();$("#dcPlay").textContent="■ Parar";$("#dcLed").classList.add("on");lanesBox.classList.remove("junto");vuLoop()},function(){$("#dcPlay").textContent="▶ Separar y tocar";$("#dcLed").classList.remove("on")});
 $("#dcPlay").addEventListener("click",function(){if(dec.on)dec.stop();else if(!dec.start())toast("Tu navegador no permite audio")});
 function vuLoop(){var b=new Uint8Array(128);(function f(){ans.forEach(function(a,i){a.getByteTimeDomainData(b);var mx=0;for(var j=0;j<b.length;j++){var v=Math.abs(b[j]-128);if(v>mx)mx=v}lane[i].bar.style.width=dec.on?Math.min(100,mx/128*210)+"%":"0%"});if(dec.on)requestAnimationFrame(f)})()}
 
