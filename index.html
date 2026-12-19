@@ -192,6 +192,14 @@ footer{border-top:1px solid var(--borde2);padding:28px 0 40px;color:var(--tx2);f
 footer .w{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--tx);color:var(--sobre);font-weight:800;padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s var(--ease);z-index:30;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+/* animación al hacer scroll */
+.rv-on .rv{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .7s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+.rv-on .rv.in{opacity:1;transform:none}
+.prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:linear-gradient(90deg,var(--am3),var(--am2));transform-origin:left;transform:scaleX(0);pointer-events:none}
+nav.top a.l.act{color:var(--tx)}nav.top a.l.act::after{transform:scaleX(1)}
+.panel:not([hidden]){animation:panelIn .4s var(--ease)}
+@keyframes panelIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rv-on .rv{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}[data-enter]>*,.frame[data-enter]{opacity:1;transform:none}}
 @media (prefers-contrast:more){:root{--borde:#8a7357;--tx2:#e0d3ba}}
 </style>
@@ -202,7 +210,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 <a class="logo" href="#inicio"><i>A</i>A&amp;A DEVS</a>
 <a class="l" href="#probar">Probar</a><a class="l" href="#deconstruct">Deconstruct</a><a class="l" href="#comunidad">Comunidad</a><a class="l" href="#planes">Planes</a>
 <a class="b sm" href="#prueba">Pedir acceso</a>
-</div></nav>
+</div><span class="prog" id="prog" aria-hidden="true"></span></nav>
 
 <main id="contenido" tabindex="-1">
 <header class="hero" id="inicio"><div class="w hero-g">
@@ -530,6 +538,27 @@ function dstep(i,t,d){
 var dec=Seq(function(){return 92},dstep,function(){buildDec();mix();$("#dcPlay").textContent="■ Parar";$("#dcLed").classList.add("on");lanesBox.classList.remove("junto");vuLoop()},function(){$("#dcPlay").textContent="▶ Separar y tocar";$("#dcLed").classList.remove("on")});
 $("#dcPlay").addEventListener("click",function(){if(dec.on)dec.stop();else if(!dec.start())toast("Tu navegador no permite audio")});
 function vuLoop(){var b=new Uint8Array(128);(function f(){ans.forEach(function(a,i){a.getByteTimeDomainData(b);var mx=0;for(var j=0;j<b.length;j++){var v=Math.abs(b[j]-128);if(v>mx)mx=v}lane[i].bar.style.width=dec.on?Math.min(100,mx/128*210)+"%":"0%"});if(dec.on)requestAnimationFrame(f)})()}
+
+/* ============ animaciones de scroll ============ */
+(function(){
+ var sel=".sec-h,#probar .frame,.mod,.pl,.cmp .card,.steps3 li,.seguro,#deconstruct .dg>*,.cg>.card,#faq h2,details";
+ var els=[].slice.call(document.querySelectorAll(sel));
+ if(!reduce&&"IntersectionObserver" in window){
+  document.documentElement.classList.add("rv-on");
+  els.forEach(function(e){e.classList.add("rv");var sib=e.parentElement?[].indexOf.call(e.parentElement.children,e):0;e.style.setProperty("--d",Math.min(sib,6)*.07+"s")});
+  var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add("in");io.unobserve(x.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:.01});
+  els.forEach(function(e){io.observe(e)});
+  /* si se navega con teclado a algo aún oculto, se muestra */
+  document.addEventListener("focusin",function(e){var r=e.target.closest&&e.target.closest(".rv");if(r)r.classList.add("in")});
+ }
+ /* barra de progreso y sección activa */
+ var prog=$("#prog"),links=[].slice.call(document.querySelectorAll("nav.top a.l")),secs=links.map(function(a){return $(a.getAttribute("href"))}),tk=false;
+ function upd(){tk=false;var h=document.documentElement,max=h.scrollHeight-h.clientHeight;prog.style.transform="scaleX("+(max>0?Math.min(1,h.scrollTop/max):0)+")";
+  var y=h.scrollTop+h.clientHeight*.35,act=-1;secs.forEach(function(s,i){if(s&&s.offsetTop<=y)act=i});
+  if(act>=0&&secs[act].offsetTop+secs[act].offsetHeight<y)act=-1;
+  links.forEach(function(a,i){var on=i===act;a.classList.toggle("act",on);if(on)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")})}
+ addEventListener("scroll",function(){if(!tk){tk=true;requestAnimationFrame(upd)}},{passive:true});addEventListener("resize",upd);upd();
+})();
 
 /* ============ Comunidad: enlaces y muro local ============ */
 function hex(a){var n=0;a.forEach(function(v){n=n*2+(v?1:0)});return ("0000"+n.toString(16)).slice(-4)}
