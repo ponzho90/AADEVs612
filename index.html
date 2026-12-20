@@ -12,7 +12,7 @@
 <meta property="og:type" content="website"><meta property="og:locale" content="es_MX"><meta property="og:site_name" content="A&amp;A DEVS">
 <meta property="og:title" content="A&amp;A DEVS · THE MUSIC APP y Deconstruct">
 <meta property="og:description" content="Pedalera, afinador, escalas y ritmos para guitarristas. Pruébalo en tu navegador: suena de verdad.">
-<meta property="og:image" content="https://aadevs612.com/og-image.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://aadevs612.com/"><meta property="og:image" content="https://aadevs612.com/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A&amp;A DEVS: pedalera, afinador, escalas y ritmos en el celular"><meta name="twitter:card" content="summary_large_image">
 <style>
 :root{color-scheme:dark;
 --bg:#120c07;--bg2:#1a1109;--panel:#21170d;--panel2:#2b1f13;--hundido:#0b0703;--borde:#4a3826;--borde2:#33281b;
@@ -21,6 +21,7 @@
 --f:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,"Roboto Mono",Menlo,Consolas,monospace;
 --r:18px;--ease:cubic-bezier(.2,.8,.2,1)}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:70px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 var(--f);overflow-x:hidden}
 a,button,input,select,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
@@ -100,6 +101,7 @@ canvas.scope{display:block;width:100%;height:120px;border-radius:12px;background
 svg.fret{display:block;min-width:600px;width:100%;height:auto}
 svg.fret .dot{cursor:pointer;transition:transform .15s}
 svg.fret .dot:hover circle{filter:brightness(1.2)}
+svg.fret .dot:focus{outline:none}svg.fret .dot:focus-visible circle{stroke:#fff;stroke-width:3}
 svg.fret text{font:700 9.5px var(--mono);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .sel{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
 select,.sel input[type=text]{min-height:48px;border-radius:12px;border:1.5px solid var(--borde);background:var(--hundido);color:var(--tx);font:700 15px var(--f);padding:0 14px}
@@ -107,8 +109,8 @@ select,.sel input[type=text]{min-height:48px;border-radius:12px;border:1.5px sol
 .seqr{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:center}
 .seqr .nm{font:700 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--tx2)}
 .steps{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
-.st{aspect-ratio:1;min-height:20px;border-radius:6px;border:1px solid var(--borde2);background:var(--hundido);cursor:pointer;padding:0;transition:background .12s,transform .12s}
-.st:nth-child(4n+1){border-color:var(--borde)}
+.st{aspect-ratio:1;min-height:24px;border-radius:6px;border:1px solid #6b5536;background:var(--hundido);cursor:pointer;padding:0;transition:background .12s,transform .12s}
+.st:nth-child(4n+1){border-color:#8f7350}
 .st[aria-pressed=true]{background:linear-gradient(var(--am2),var(--am3));border-color:var(--am)}
 .st.now{outline:2px solid var(--tx);outline-offset:-2px}
 @media (max-width:560px){.seqr{grid-template-columns:1fr}.steps{grid-template-columns:repeat(8,1fr)}.st{min-height:36px}}
@@ -193,6 +195,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}[data-enter]>*,.frame[data-enter]{opacity:1;transform:none}}
 @media (prefers-contrast:more){:root{--borde:#8a7357;--tx2:#e0d3ba}}
 </style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cuánto cuesta la prueba cerrada?", "acceptedAnswer": {"@type": "Answer", "text": "Nada. Quien participa usa Pro gratis durante la prueba."}}, {"@type": "Question", "name": "¿Cuándo sale la app al público?", "acceptedAnswer": {"@type": "Answer", "text": "Todavía no hay fecha. Primero queremos que todo funcione bien y sea fácil de usar."}}, {"@type": "Question", "name": "¿Necesito una interfaz de audio?", "acceptedAnswer": {"@type": "Answer", "text": "No es obligatorio: puedes tocar con el micrófono del teléfono, aunque con interfaz el retardo es menor."}}, {"@type": "Question", "name": "¿Deconstruct sube mis canciones a internet?", "acceptedAnswer": {"@type": "Answer", "text": "No. Todo se procesa en tu teléfono, sin conexión."}}, {"@type": "Question", "name": "¿Qué guarda esta página de mí?", "acceptedAnswer": {"@type": "Answer", "text": "Nada en servidores. Tu muro vive solo en este navegador, y el micrófono del afinador se procesa aquí mismo."}}]}</script>
 </head>
 <body>
 <a class="salto" href="#probar">Saltar al contenido</a>
@@ -230,7 +233,7 @@ footer .w{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 <div class="frame"><div class="fbody">
 <div class="panel" role="tabpanel" id="p-esc" aria-labelledby="t-esc">
 <div class="sel"><label class="hint" for="raiz">Raíz</label><select id="raiz"></select><label class="hint" for="escala">Escala</label><select id="escala"></select><button class="b sm" id="tocaEsc" type="button">▶ Tocar escala</button></div>
-<div class="fretwrap"><svg class="fret" id="fret" viewBox="0 0 690 190" role="img" aria-label="Mástil de guitarra con las notas de la escala"></svg></div>
+<div class="fretwrap"><svg class="fret" id="fret" viewBox="0 0 690 190" role="group" aria-label="Mástil de guitarra con las notas de la escala"></svg></div>
 <p class="m" style="margin:12px 0 0">Toca cualquier nota para oírla. El libro impreso trae 31 escalas en las 12 raíces.</p>
 </div>
 <div class="panel" role="tabpanel" id="p-rit" aria-labelledby="t-rit" hidden>
@@ -496,7 +499,7 @@ $("#tOn").addEventListener("click",function(){
 /* ============ pestañas ============ */
 var tabs=[].slice.call(document.querySelectorAll(".tab"));
 function selTab(t,focus){tabs.forEach(function(x){var on=x===t;x.setAttribute("aria-selected",on);x.tabIndex=on?0:-1;$("#"+x.getAttribute("aria-controls")).hidden=!on});if(focus)t.focus();if(t.id!=="t-afi"&&tun.on)tunStop()}
-tabs.forEach(function(t,i){t.addEventListener("click",function(){selTab(t)});t.addEventListener("keydown",function(e){var n=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(n){e.preventDefault();selTab(tabs[(i+n+tabs.length)%tabs.length],true)}})});
+tabs.forEach(function(t,i){t.addEventListener("click",function(){selTab(t)});t.addEventListener("keydown",function(e){var n=e.key==="ArrowRight"?1:e.key==="ArrowLeft"?-1:0;if(n){e.preventDefault();selTab(tabs[(i+n+tabs.length)%tabs.length],true)}else if(e.key==="Home"||e.key==="End"){e.preventDefault();selTab(tabs[e.key==="Home"?0:tabs.length-1],true)}})});
 
 /* ============ Deconstruct ============ */
 var ST=[["Voz"],["Batería"],["Bajo"],["Guitarra"],["Piano"],["Otros"]];
@@ -524,7 +527,7 @@ function dstep(i,t,d){
  if(st===0)ch.t.forEach(function(m){var o=tone(m-12,t,d*7.5,"sawtooth",.05,gains[5],900);o.detune.value=(Math.random()-.5)*14});
  /* voz */
  VOZ.forEach(function(n){if(n[0]===k){var o=tone(n[1],t,d*n[2]*.95,"sawtooth",.2,gains[0],1500);var lf=A.c.createOscillator(),lg=A.c.createGain();lf.frequency.value=5.2;lg.gain.value=9;lf.connect(lg);lg.connect(o.detune);lf.start(t);lf.stop(t+d*n[2]+.1)}})}
-var dec=Seq(function(){return 92},dstep,function(){buildDec();mix();$("#dcPlay").innerHTML="■ Parar";$("#dcLed").classList.add("on");lanesBox.classList.remove("junto");vuLoop()},function(){$("#dcPlay").innerHTML="▶ Separar y tocar";$("#dcLed").classList.remove("on")});
+var dec=Seq(function(){return 92},dstep,function(){buildDec();mix();$("#dcPlay").textContent="■ Parar";$("#dcLed").classList.add("on");lanesBox.classList.remove("junto");vuLoop()},function(){$("#dcPlay").textContent="▶ Separar y tocar";$("#dcLed").classList.remove("on");lanesBox.classList.add("junto");lane.forEach(function(l){l.bar.style.width="0%"})});
 $("#dcPlay").addEventListener("click",function(){if(dec.on)dec.stop();else if(!dec.start())toast("Tu navegador no permite audio")});
 function vuLoop(){var b=new Uint8Array(128);(function f(){ans.forEach(function(a,i){a.getByteTimeDomainData(b);var mx=0;for(var j=0;j<b.length;j++){var v=Math.abs(b[j]-128);if(v>mx)mx=v}lane[i].bar.style.width=dec.on?Math.min(100,mx/128*210)+"%":"0%"});if(dec.on)requestAnimationFrame(f)})()}
 
