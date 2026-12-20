@@ -194,7 +194,34 @@ footer{border-top:1px solid var(--borde2);padding:28px 0 40px;color:var(--tx2);f
 footer .w{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:var(--tx);color:var(--sobre);font-weight:800;padding:12px 20px;border-radius:12px;opacity:0;pointer-events:none;transition:.3s var(--ease);z-index:30;max-width:90vw}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}[data-enter]>*,.frame[data-enter]{opacity:1;transform:none}}
+</style><style>
+/* movimiento: aparición al hacer scroll, luz en tarjetas, brillo en botones */
+.rv{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .75s var(--ease),transform .75s var(--ease);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}
+.b{position:relative;overflow:hidden;isolation:isolate}
+.b::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.38) 50%,transparent 65%);transform:translateX(-120%);transition:transform .6s var(--ease);pointer-events:none}
+.b:hover::after{transform:translateX(120%)}
+.b.sec::after{background:linear-gradient(105deg,transparent 35%,rgba(255,180,42,.16) 50%,transparent 65%)}
+.luz{--mx:-500px;--my:-500px;background-image:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,180,42,.11),transparent 70%)}
+.pl.top.luz{background-image:radial-gradient(260px circle at var(--mx) var(--my),rgba(255,210,130,.16),transparent 70%),linear-gradient(#3a2814,#26190c)}
+.pl.top{animation:brilla 3.2s ease-in-out infinite}
+@keyframes brilla{50%{box-shadow:0 0 0 1px rgba(255,180,42,.35),0 12px 40px rgba(255,160,30,.18)}}
+.steps3 li,.card,.mod,.pl{transition:transform .25s var(--ease),border-color .25s,box-shadow .25s}
+.steps3 li:hover,.card:hover{border-color:var(--borde)}
+.mod:hover,.pl:hover{transform:translateY(-4px);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.rv.in .t,.steps3 .rv.in::before{animation:pop .5s var(--ease) both;animation-delay:calc(var(--d,0s) + .25s)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.ped{transition:transform .2s var(--ease),box-shadow .3s}
+.ped.on{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 6px 0 #09090b,0 0 0 1px rgba(255,180,42,.45),0 0 26px rgba(255,160,30,.22)}
+.lane{transition:opacity .4s,transform .6s var(--ease),border-color .3s}
+.lanes:not(.junto) .lane:not(.off){border-color:#2b5675}
+details[open]>p{animation:abre .35s var(--ease)}
+@keyframes abre{from{opacity:0;transform:translateY(-6px)}}
+nav.top{transition:box-shadow .3s,background .3s}
+nav.top.sombra{box-shadow:0 10px 30px rgba(0,0,0,.45);background:rgba(18,12,7,.92)}
+.tnote{transition:color .2s,text-shadow .2s}.tnote.ok{text-shadow:0 0 28px rgba(76,255,138,.45)}
+.toast{box-shadow:0 12px 30px rgba(0,0,0,.4)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}[data-enter]>*,.frame[data-enter],.rv{opacity:1;transform:none}}
 @media (prefers-contrast:more){:root{--borde:#8a7357;--tx2:#e0d3ba}}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cuánto cuesta la prueba cerrada?", "acceptedAnswer": {"@type": "Answer", "text": "Nada. Quien participa usa Pro gratis durante la prueba."}}, {"@type": "Question", "name": "¿Cuándo sale la app al público?", "acceptedAnswer": {"@type": "Answer", "text": "Todavía no hay fecha. Primero queremos que todo funcione bien y sea fácil de usar."}}, {"@type": "Question", "name": "¿Necesito una interfaz de audio?", "acceptedAnswer": {"@type": "Answer", "text": "No es obligatorio: puedes tocar con el micrófono del teléfono, aunque con interfaz el retardo es menor."}}, {"@type": "Question", "name": "¿Deconstruct sube mis canciones a internet?", "acceptedAnswer": {"@type": "Answer", "text": "No. Todo se procesa en tu teléfono, sin conexión."}}, {"@type": "Question", "name": "¿Qué guarda esta página de mí?", "acceptedAnswer": {"@type": "Answer", "text": "Nada en servidores. Tu muro vive solo en este navegador, y el micrófono del afinador se procesa aquí mismo."}}]}</script>
@@ -541,6 +568,15 @@ function vuLoop(){var b=new Uint8Array(128);(function f(){ans.forEach(function(a
 if("IntersectionObserver" in window){var navL={};[].forEach.call(document.querySelectorAll("nav.top a.l"),function(a){navL[a.getAttribute("href").slice(1)]=a});
  var spy=new IntersectionObserver(function(es){es.forEach(function(e){var a=navL[e.target.id];if(!a)return;if(e.isIntersecting){for(var k in navL)navL[k].removeAttribute("aria-current");a.setAttribute("aria-current","true")}else a.removeAttribute("aria-current")})},{rootMargin:"-45% 0px -50% 0px"});
  Object.keys(navL).forEach(function(id){var t=document.getElementById(id);if(t)spy.observe(t)})}
+
+/* ============ movimiento al hacer scroll y luz en tarjetas ============ */
+if(!reduce&&"IntersectionObserver" in window){
+ var rvs=document.querySelectorAll(".sec-h,.mod,.pl,.cmp>.card,.cg>.card,.steps3 li,#deconstruct .dg>div,#probar .frame,#faq h2,#faq details,.seguro");
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{rootMargin:"0px 0px -8% 0px",threshold:.08});
+ [].forEach.call(rvs,function(e){var sib=[].indexOf.call(e.parentNode.children,e);e.style.setProperty("--d",Math.min(sib,5)*.07+"s");e.classList.add("rv");io.observe(e)})}
+if(window.matchMedia&&matchMedia("(hover:hover) and (pointer:fine)").matches){
+ [].forEach.call(document.querySelectorAll(".mod,.pl,.card,.steps3 li"),function(c){c.classList.add("luz");c.addEventListener("pointermove",function(e){var r=c.getBoundingClientRect();c.style.setProperty("--mx",e.clientX-r.left+"px");c.style.setProperty("--my",e.clientY-r.top+"px")});c.addEventListener("pointerleave",function(){c.style.setProperty("--mx","-500px")})})}
+var navT=$("nav.top"),sT=false;addEventListener("scroll",function(){var v=scrollY>8;if(v!==sT){sT=v;navT.classList.toggle("sombra",v)}},{passive:true});
 
 /* ============ Comunidad: enlaces y muro local ============ */
 function hex(a){var n=0;a.forEach(function(v){n=n*2+(v?1:0)});return ("0000"+n.toString(16)).slice(-4)}
